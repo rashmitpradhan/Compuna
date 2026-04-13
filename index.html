@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compuna — Competitor Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundled.js"></script>
+<style>
+:root {
+  --bg:#F5F5F7; --surface:#FFFFFF; --surf2:#F2F2F7; --surf3:#E8E8ED;
+  --border:rgba(0,0,0,0.08); --border2:rgba(0,0,0,0.13);
+  --t1:#1D1D1F; --t2:#6E6E73; --t3:#AEAEB2;
+  --acc:#0066CC; --acc-dk:#004F9E; --acc-lt:rgba(0,102,204,0.1);
+  --grn:#34C759; --grn-lt:rgba(52,199,89,0.1);
+  --red:#FF3B30; --red-lt:rgba(255,59,48,0.1);
+  --ora:#FF9500;
+  --s-xs:0 1px 2px rgba(0,0,0,0.04);
+  --s-sm:0 2px 8px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --s-md:0 8px 24px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.04);
+  --s-lg:0 20px 60px rgba(0,0,0,0.1),0 4px 16px rgba(0,0,0,0.05);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-2xl:24px; --r-pill:999px;
+  --ease:cubic-bezier(0.4,0,0.2,1); --dur:0.2s;
+  --font:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);min-height:100vh;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:50;backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);background:rgba(245,245,247,0.82);border-bottom:1px solid var(--border);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.logo{font-size:19px;font-weight:800;letter-spacing:-0.6px;color:var(--t1)}
+.logo em{color:var(--acc);font-style:normal}
+.logo-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-left:2px;margin-bottom:2px;animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+
+/* ── MAIN ── */
+.main{max-width:820px;margin:0 auto;padding:44px 20px 80px}
+
+/* ── STEPS ── */
+.steps{display:flex;align-items:center;margin-bottom:36px}
+.step-item{display:flex;align-items:center;gap:8px}
+.sc{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow 0.3s var(--ease);background:var(--surf2);color:var(--t3);border:1.5px solid var(--border2)}
+.sc.active{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-lt)}
+.sc.done{background:var(--grn);color:#fff;border-color:var(--grn)}
+.sl{font-size:13px;font-weight:500;color:var(--t3);transition:color var(--dur) var(--ease);white-space:nowrap}
+.sl.active{color:var(--acc);font-weight:600}
+.sl.done{color:var(--grn)}
+.sln{flex:1;height:1.5px;background:var(--border2);margin:0 10px;transition:background 0.4s var(--ease)}
+.sln.done{background:var(--grn)}
+
+/* ── VIEWS ── */
+.view{display:none;animation:fadeUp 0.38s var(--ease) both}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:8px 0 36px}
+.hero-title{font-size:52px;font-weight:800;letter-spacing:-2.5px;line-height:1.05;margin-bottom:14px;background:linear-gradient(145deg,#1D1D1F 0%,#1D1D1F 45%,#0066CC 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:17px;color:var(--t2);line-height:1.55;max-width:440px;margin:0 auto;font-weight:400}
+
+/* ── CARD ── */
+.card{background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--s-sm);border:1px solid var(--border);padding:28px;transition:box-shadow var(--dur) var(--ease)}
+.card:hover{box-shadow:var(--s-md)}
+.stack{display:flex;flex-direction:column;gap:16px}
+
+/* ── FORM ── */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.fg{grid-template-columns:1fr}}
+.fgrp{display:flex;flex-direction:column;gap:6px}
+.flbl{font-size:13px;font-weight:600;color:var(--t2)}
+.finp{width:100%;padding:11px 14px;border-radius:var(--r-md);border:1.5px solid var(--border2);background:var(--surface);font-family:var(--font);font-size:15px;color:var(--t1);outline:none;transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);appearance:none}
+.finp:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-lt)}
+.finp::placeholder{color:var(--t3)}
+
+/* ── TAGS ── */
+.tags-wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 12px;border-radius:var(--r-md);border:1.5px solid var(--border2);background:var(--surface);min-height:46px;cursor:text;transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.tags-wrap:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-lt)}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--r-pill);background:var(--acc-lt);color:var(--acc);font-size:13px;font-weight:500;animation:tagIn 0.2s var(--ease)}
+@keyframes tagIn{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+.tag-x{cursor:pointer;font-size:16px;opacity:0.55;line-height:1;transition:opacity var(--dur)}
+.tag-x:hover{opacity:1}
+.tag-inp{border:none;outline:none;font-family:var(--font);font-size:15px;background:transparent;min-width:100px;flex:1;color:var(--t1)}
+
+/* ── STEPPER ── */
+.stepper{display:flex;align-items:center;gap:14px}
+.stp{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border2);background:var(--surface);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--t1);transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease),transform var(--dur) var(--ease);font-family:var(--font);font-weight:400}
+.stp:hover{background:var(--surf2);border-color:var(--acc);color:var(--acc)}
+.stp:active{transform:scale(0.88)}
+.stp-v{font-size:24px;font-weight:700;min-width:30px;text-align:center;font-variant-numeric:tabular-nums;transition:transform 0.15s var(--ease)}
+.stp-bump{animation:bump 0.2s var(--ease)}
+@keyframes bump{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:var(--r-pill);font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;border:none;outline:none;transition:background var(--dur) var(--ease),transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease);user-select:none;white-space:nowrap}
+.btn:active{transform:scale(0.97)}
+.bp{background:var(--acc);color:#fff}
+.bp:hover{background:var(--acc-dk);box-shadow:0 4px 14px rgba(0,102,204,0.3)}
+.bp:disabled{background:var(--t3);cursor:not-allowed;box-shadow:none;transform:none}
+.bs{background:var(--surf2);color:var(--t1)}
+.bs:hover{background:var(--surf3)}
+.bg{background:transparent;color:var(--acc)}
+.bg:hover{background:var(--acc-lt)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-full{width:100%;padding:14px}
+
+/* ── BADGE / CHIP ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:var(--r-pill);font-size:12px;font-weight:600}
+.b-blue{background:var(--acc-lt);color:var(--acc)}
+.b-gray{background:var(--surf2);color:var(--t2)}
+.b-green{background:var(--grn-lt);color:var(--grn)}
+.b-orange{background:rgba(255,149,0,0.12);color:var(--ora)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{padding:4px 11px;border-radius:var(--r-pill);font-size:12px;font-weight:500;background:var(--surf2);color:var(--t2);border:1px solid var(--border)}
+
+/* ── SWATCHES ── */
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.swatch{width:32px;height:32px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.08);box-shadow:0 1px 3px rgba(0,0,0,0.1);transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease);cursor:default;position:relative}
+.swatch:hover{transform:scale(1.22);box-shadow:0 3px 10px rgba(0,0,0,0.18);z-index:1}
+.swatch::after{content:attr(title);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;font-size:11px;white-space:nowrap;padding:3px 8px;border-radius:4px;opacity:0;transition:opacity 0.15s;pointer-events:none;font-family:var(--font)}
+.swatch:hover::after{opacity:1}
+
+/* ── LOADING ── */
+.ldwrap{text-align:center;padding:80px 0}
+.ldots{display:flex;justify-content:center;gap:7px;margin-bottom:24px}
+.ldot{width:9px;height:9px;border-radius:50%;background:var(--acc);animation:dp 1.4s ease-in-out infinite both}
+.ldot:nth-child(1){animation-delay:-.32s}
+.ldot:nth-child(2){animation-delay:-.16s}
+.ldot:nth-child(3){animation-delay:0s}
+@keyframes dp{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+.l-title{font-size:22px;font-weight:700;letter-spacing:-0.3px;margin-bottom:6px;transition:opacity 0.25s}
+.l-sub{font-size:15px;color:var(--t2);transition:opacity 0.25s}
+
+/* ── COMPETITOR APPROVAL ── */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:24px}
+.ccard{background:var(--surface);border-radius:var(--r-lg);border:1.5px solid var(--border);padding:20px;animation:fadeUp 0.4s var(--ease) both;transition:box-shadow var(--dur) var(--ease),transform var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.ccard:hover{box-shadow:var(--s-md);transform:translateY(-3px);border-color:var(--border2)}
+.cnum{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.cname{font-size:19px;font-weight:700;color:var(--t1);letter-spacing:-.3px;border:none;outline:none;background:transparent;width:100%;font-family:var(--font);padding:0;margin-bottom:8px;border-bottom:1.5px dashed transparent;transition:border-color var(--dur) var(--ease)}
+.cname:hover{border-bottom-color:var(--border2)}
+.cname:focus{border-bottom-color:var(--acc)}
+.crationale{font-size:13px;color:var(--t2);line-height:1.55;margin-top:8px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ── REPORT ── */
+.rh{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.rtitle{font-size:30px;font-weight:800;letter-spacing:-1px}
+.rmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.racts{display:flex;gap:8px}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surf2);border-radius:var(--r-lg);margin-bottom:20px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 16px;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),box-shadow var(--dur) var(--ease);color:var(--t2);background:transparent;border:none;font-family:var(--font)}
+.tab.active{background:var(--surface);color:var(--t1);box-shadow:var(--s-sm)}
+.tab:hover:not(.active){color:var(--t1);background:rgba(255,255,255,0.5)}
+
+/* ── REPORT CARD ── */
+.rcard{background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--s-sm);border:1px solid var(--border);overflow:hidden}
+.rcard-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:24px 26px 20px;border-bottom:1px solid var(--border)}
+.rcard-brand{font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+.rcard-meta{display:flex;gap:7px;flex-wrap:wrap}
+.rcard-body{padding:22px 26px;display:flex;flex-direction:column;gap:20px}
+.visit{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:var(--r-md);background:var(--surf2);color:var(--t2);font-size:13px;font-weight:500;text-decoration:none;transition:background var(--dur) var(--ease),color var(--dur) var(--ease);flex-shrink:0}
+.visit:hover{background:var(--acc-lt);color:var(--acc)}
+
+/* ── SECTIONS ── */
+.slbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.stxt{font-size:15px;line-height:1.6;color:var(--t1)}
+.ssub{font-size:13px;color:var(--t2);line-height:1.55}
+.divider{height:1px;background:var(--border)}
+.lnk{color:var(--acc);text-decoration:none;font-weight:500;font-size:13px}
+.lnk:hover{text-decoration:underline}
+
+/* ── PROS/CONS ── */
+.pcg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.pcg{grid-template-columns:1fr}}
+.pclbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.pclbl.pros{color:var(--grn)}
+.pclbl.cons{color:var(--red)}
+.pcitem{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5}
+.pcdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.pcdot.pro{background:var(--grn)}
+.pcdot.con{background:var(--red)}
+
+/* ── OPPORTUNITY ── */
+.opp{background:linear-gradient(135deg,rgba(0,102,204,0.06),rgba(0,102,204,0.02));border:1.5px solid rgba(0,102,204,0.15);border-radius:var(--r-lg);padding:16px 20px}
+.opp-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+
+/* ── SUMMARY TABLE ── */
+.stbl{width:100%;border-collapse:collapse;font-size:14px}
+.stbl th{text-align:left;padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);border-bottom:1.5px solid var(--border);background:var(--surf2)}
+.stbl td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--t1);vertical-align:top;line-height:1.5}
+.stbl td:first-child{font-weight:600;width:35%}
+.stbl tr:last-child td{border-bottom:none}
+.stbl tr:hover td{background:var(--surf2)}
+
+/* ── RECS ── */
+.rec{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.rec:last-child{border-bottom:none}
+.rec-n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.rec-title{font-size:15px;font-weight:600;margin-bottom:3px}
+.rec-desc{font-size:13px;color:var(--t2);line-height:1.5}
+
+/* ── MAP ── */
+.mapwrap{max-width:500px;margin:0 auto;aspect-ratio:1}
+#posMap{width:100%;height:100%;display:block;border-radius:var(--r-lg)}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.22s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:var(--r-2xl);box-shadow:var(--s-lg);padding:28px;width:100%;max-width:440px;transform:scale(0.95) translateY(10px);transition:transform 0.25s var(--ease)}
+.overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-title{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--t2);line-height:1.5;margin-bottom:22px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--t1);color:#fff;padding:11px 20px;border-radius:var(--r-pill);font-size:14px;font-weight:500;box-shadow:var(--s-lg);opacity:0;transition:opacity 0.22s,transform 0.22s;z-index:999;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── UTILS ── */
+.flex{display:flex}.ic{align-items:center}.g2{gap:8px}.g3{gap:12px}
+.mt2{margin-top:8px}.mt3{margin-top:12px}.mb3{margin-bottom:12px}
+.fw6{font-weight:600}.fs13{font-size:13px}.c2{color:var(--t2)}
+.jend{justify-content:flex-end}.wrap{flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">Com<em>puna</em><span class="logo-dot"></span></div>
+  <button class="btn bs btn-sm" onclick="openModal()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    API Keys
+  </button>
+</header>
+
+<main class="main">
+
+  <!-- STEPS BAR -->
+  <div class="steps" id="stepBar" style="display:none">
+    <div class="step-item"><div class="sc" id="sc1">1</div><span class="sl" id="sl1">Input</span></div>
+    <div class="sln" id="sln1"></div>
+    <div class="step-item"><div class="sc" id="sc2">2</div><span class="sl" id="sl2">Review</span></div>
+    <div class="sln" id="sln2"></div>
+    <div class="step-item"><div class="sc" id="sc3">3</div><span class="sl" id="sl3">Report</span></div>
+  </div>
+
+  <!-- ═══ VIEW: INPUT ═══ -->
+  <div class="view active" id="v-input">
+    <div class="hero">
+      <h1 class="hero-title">Brand intelligence,<br>at speed.</h1>
+      <p class="hero-sub">Compuna analyzes competitors across visual identity, messaging, and strategic positioning — powered by AI and web search.</p>
+    </div>
+    <div class="card">
+      <div class="stack">
+        <div class="fg">
+          <div class="fgrp">
+            <label class="flbl">Client Brand Name</label>
+            <input class="finp" id="fBrand" type="text" placeholder="e.g. GlowNest" />
+          </div>
+          <div class="fgrp">
+            <label class="flbl">Industry / Category</label>
+            <input class="finp" id="fCat" type="text" placeholder="e.g. Skincare" />
+          </div>
+        </div>
+        <div class="fg">
+          <div class="fgrp">
+            <label class="flbl">Market / Geography</label>
+            <input class="finp" id="fMkt" type="text" placeholder="e.g. India" />
+          </div>
+          <div class="fgrp">
+            <label class="flbl">Target Audience</label>
+            <input class="finp" id="fAud" type="text" placeholder="e.g. Urban women 22–35" />
+          </div>
+        </div>
+        <div class="fgrp">
+          <label class="flbl">Known Competitors <span style="font-weight:400;color:var(--t3);font-size:12px;">optional · type and press Enter</span></label>
+          <div class="tags-wrap" id="tagsWrap">
+            <input class="tag-inp" id="tagInp" placeholder="e.g. Minimalist" />
+          </div>
+        </div>
+        <div class="fgrp">
+          <label class="flbl">Number of Competitors to Analyze</label>
+          <div class="stepper">
+            <button class="stp" id="sdec">−</button>
+            <span class="stp-v" id="sval">3</span>
+            <button class="stp" id="sinc">+</button>
+          </div>
+        </div>
+        <button class="btn bp btn-full" id="analyzeBtn" onclick="startAnalysis()">
+          Analyze Competitors
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ VIEW: LOADING 1 ═══ -->
+  <div class="view" id="v-l1">
+    <div class="ldwrap">
+      <div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>
+      <div class="l-title" id="lt1">Finding the right competitors</div>
+      <div class="l-sub" id="ls1">Analyzing category, audience, and positioning fit</div>
+    </div>
+  </div>
+
+  <!-- ═══ VIEW: APPROVE ═══ -->
+  <div class="view" id="v-approve">
+    <div style="margin-bottom:22px">
+      <h2 style="font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:8px">Review competitors</h2>
+      <p class="c2" style="font-size:15px">Selected based on category relevance, audience overlap, and positioning fit. Click any name to edit inline.</p>
+    </div>
+    <div class="cgrid" id="cGrid"></div>
+    <div class="flex jend g3 wrap">
+      <button class="btn bs" onclick="regen()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Regenerate
+      </button>
+      <button class="btn bp" onclick="approveAndBuild()">
+        Approve & Generate Report
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ VIEW: LOADING 2 ═══ -->
+  <div class="view" id="v-l2">
+    <div class="ldwrap">
+      <div class="ldots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>
+      <div class="l-title" id="lt2">Building your report</div>
+      <div class="l-sub" id="ls2">Researching brand identities, packaging, and strategy</div>
+    </div>
+  </div>
+
+  <!-- ═══ VIEW: REPORT ═══ -->
+  <div class="view" id="v-report">
+    <div class="rh">
+      <div>
+        <div class="rtitle" id="rTitle">Competitor Analysis</div>
+        <div class="rmeta" id="rMeta"></div>
+      </div>
+      <div class="racts">
+        <button class="btn bs btn-sm" onclick="exportPPTX()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export PPTX
+        </button>
+        <button class="btn bg btn-sm" onclick="reset()">New Analysis</button>
+      </div>
+    </div>
+    <div class="tabs" id="rTabs"></div>
+    <div id="rPanels"></div>
+    <div id="rSummary" style="display:none"></div>
+    <div id="rMap" style="margin-top:24px"></div>
+  </div>
+
+</main>
+
+<!-- API MODAL -->
+<div class="overlay" id="modalOvl" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="modal-title">API Keys</div>
+    <div class="modal-sub">Stored in memory for this session only. Only sent to the respective APIs — never anywhere else.</div>
+    <div class="stack" style="margin-bottom:20px">
+      <div class="fgrp">
+        <label class="flbl">Gemini API Key <span style="color:var(--red);font-size:11px;font-weight:400">Required</span></label>
+        <input class="finp" id="gKeyInp" type="password" placeholder="AIzaSy..." />
+      </div>
+      <div class="fgrp">
+        <label class="flbl">Serper.dev API Key <span style="color:var(--t3);font-size:11px;font-weight:400">Optional — image search</span></label>
+        <input class="finp" id="sKeyInp" type="password" placeholder="..." />
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--t3);margin-bottom:18px">Get a free Gemini key at <a href="https://aistudio.google.com/apikey" target="_blank" class="lnk" style="font-size:12px">aistudio.google.com</a> · Free Serper key at <a href="https://serper.dev" target="_blank" class="lnk" style="font-size:12px">serper.dev</a></p>
+    <div class="flex jend g3">
+      <button class="btn bs" onclick="closeModal()">Cancel</button>
+      <button class="btn bp" onclick="saveKeys()">Save Keys</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════
+   COMPUNA — Brand Competitor Intelligence
+   Stack: Gemini 2.0 Flash + Google Search
+          PptxGenJS for PPTX export
+   ════════════════════════════════════════════ */
+
+// ── STATE ──
+const S = { gKey:'', sKey:'', form:{}, competitors:[], report:null, curView:'v-input' };
+let tagList = [], cCount = 3;
+
+// ── VIEW MANAGEMENT ──
+function show(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  S.curView = id;
+  updateSteps();
+}
+
+const ck = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+function updateSteps() {
+  const m = {'v-input':1,'v-l1':1,'v-approve':2,'v-l2':2,'v-report':3};
+  const step = m[S.curView]||1;
+  document.getElementById('stepBar').style.display = S.curView==='v-input' ? 'none' : 'flex';
+  for (let i=1;i<=3;i++) {
+    const c=document.getElementById(`sc${i}`), l=document.getElementById(`sl${i}`);
+    c.className='sc'; l.className='sl';
+    if (i<step){c.classList.add('done');l.classList.add('done');c.innerHTML=ck}
+    else if (i===step){c.classList.add('active');l.classList.add('active');c.textContent=i}
+    else c.textContent=i;
+    if (i<3){const ln=document.getElementById(`sln${i}`);ln.className='sln'+(i<step?' done':'')}
+  }
+}
+
+// ── TOAST ──
+function toast(msg,dur=3200){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+// ── MODAL ──
+function openModal(){
+  document.getElementById('gKeyInp').value=S.gKey;
+  document.getElementById('sKeyInp').value=S.sKey;
+  document.getElementById('modalOvl').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOvl').classList.remove('open')}
+function overlayClick(e){if(e.target===document.getElementById('modalOvl'))closeModal()}
+function saveKeys(){
+  S.gKey=document.getElementById('gKeyInp').value.trim();
+  S.sKey=document.getElementById('sKeyInp').value.trim();
+  closeModal(); toast('API keys saved ✓');
+}
+
+// ── TAG INPUT ──
+function initTags(){
+  const wrap=document.getElementById('tagsWrap'), inp=document.getElementById('tagInp');
+  wrap.addEventListener('click',()=>inp.focus());
+  inp.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===',')&&inp.value.trim()){
+      e.preventDefault();
+      const v=inp.value.trim().replace(/,/g,'');
+      if(v&&!tagList.includes(v)){tagList.push(v);renderTags()}
+      inp.value='';
+    }
+    if(e.key==='Backspace'&&!inp.value&&tagList.length){tagList.pop();renderTags()}
+  });
+}
+function renderTags(){
+  const wrap=document.getElementById('tagsWrap'), inp=document.getElementById('tagInp');
+  wrap.querySelectorAll('.tag').forEach(t=>t.remove());
+  tagList.forEach((t,i)=>{
+    const el=document.createElement('div'); el.className='tag';
+    el.innerHTML=`${t}<span class="tag-x" onclick="rmTag(${i})">×</span>`;
+    wrap.insertBefore(el,inp);
+  });
+}
+function rmTag(i){tagList.splice(i,1);renderTags()}
+
+// ── STEPPER ──
+function initStepper(){
+  document.getElementById('sdec').onclick=()=>{
+    if(cCount>2){cCount--;const v=document.getElementById('sval');v.textContent=cCount;bump(v)}
+  };
+  document.getElementById('sinc').onclick=()=>{
+    if(cCount<6){cCount++;const v=document.getElementById('sval');v.textContent=cCount;bump(v)}
+  };
+}
+function bump(el){el.classList.remove('stp-bump');void el.offsetWidth;el.classList.add('stp-bump');setTimeout(()=>el.classList.remove('stp-bump'),200)}
+
+// ── GEMINI API ──
+async function gemini(prompt, useSearch=false){
+  if(!S.gKey){openModal();throw new Error('Please add your Gemini API key first.')}
+  const body={
+    contents:[{role:'user',parts:[{text:prompt}]}],
+    generationConfig:{temperature:0.35,maxOutputTokens:8192,topP:0.95}
+  };
+  if(useSearch) body.tools=[{google_search:{}}];
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${S.gKey}`,{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+  });
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||`Gemini error ${r.status}`)}
+  const d=await r.json();
+  if(!d.candidates?.length) throw new Error('No response received. Please try again.');
+  if(d.candidates[0].finishReason==='SAFETY') throw new Error('Response blocked by safety filter. Please rephrase your inputs.');
+  return (d.candidates[0].content?.parts||[]).map(p=>p.text||'').join('');
+}
+
+// ── JSON EXTRACTION ──
+function xJSON(txt){
+  if(!txt)return null;
+  txt=txt.replace(/```json\s*/g,'').replace(/```\s*/g,'').replace(/\[\d+\]/g,'').replace(/<[^>]+>/g,'');
+  const s=txt.indexOf('{'), e=txt.lastIndexOf('}');
+  if(s===-1||e<=s)return null;
+  let js=txt.slice(s,e+1);
+  try{return JSON.parse(js)}
+  catch(_){try{return JSON.parse(js.replace(/,\s*([}\]])/g,'$1'))}catch(e2){return null}}
+}
+
+// ── LOADING MESSAGE CYCLER ──
+function startCycle(titleId,subId,msgs){
+  let i=0;
+  return setInterval(()=>{
+    i=(i+1)%msgs.length;
+    const t=document.getElementById(titleId), s=document.getElementById(subId);
+    if(!t||!s)return;
+    t.style.opacity='0'; s.style.opacity='0';
+    setTimeout(()=>{t.textContent=msgs[i][0];s.textContent=msgs[i][1];t.style.opacity='1';s.style.opacity='1'},240);
+  },2300);
+}
+
+// ── STEP 1: VALIDATE & SUGGEST ──
+async function startAnalysis(){
+  const brand=document.getElementById('fBrand').value.trim();
+  const cat=document.getElementById('fCat').value.trim();
+  const mkt=document.getElementById('fMkt').value.trim();
+  const aud=document.getElementById('fAud').value.trim();
+  if(!brand||!cat||!mkt||!aud){toast('Please fill in all four required fields');return}
+  if(!S.gKey){openModal();return}
+  S.form={brand,cat,mkt,aud,known:[...tagList],count:cCount};
+  await fetchSuggestions();
+}
+
+async function fetchSuggestions(){
+  show('v-l1');
+  const tid=startCycle('lt1','ls1',[
+    ['Finding the right competitors','Analyzing category and audience fit'],
+    ['Evaluating brand positioning','Comparing price points and territories'],
+    ['Assessing visual identities','Scoring differentiation and perception'],
+    ['Shortlisting brands','Applying selection criteria']
+  ]);
+  try{
+    const txt=await gemini(buildSuggestPrompt(),true);
+    clearInterval(tid);
+    let parsed=xJSON(txt);
+    if(!parsed?.competitors?.length){
+      const txt2=await gemini(buildSuggestStrict());
+      parsed=xJSON(txt2);
+    }
+    if(!parsed?.competitors?.length) throw new Error('Could not parse competitor list. Please try again.');
+    S.competitors=parsed.competitors;
+    renderApproval();
+    show('v-approve');
+  }catch(err){clearInterval(tid);show('v-input');toast(`Error: ${err.message}`)}
+}
+
+async function regen(){await fetchSuggestions()}
+
+function buildSuggestPrompt(){
+  const{brand,cat,mkt,aud,known,count}=S.form;
+  return `You are a brand strategist. Suggest exactly ${count} competitor brands for a branding competitor analysis.
+
+CLIENT: ${brand} | CATEGORY: ${cat} | MARKET: ${mkt} | AUDIENCE: ${aud}
+${known.length?`MUST INCLUDE: ${known.join(', ')}`:''}
+
+Use web search to find real brands. Select based on: category relevance (direct/indirect/aspirational), target audience overlap, price positioning, brand maturity, visual identity strength, positioning territory, communication style, consumer perception, differentiation.
+
+Return ONLY raw JSON, no markdown, no explanation, nothing else:
+{"competitors":[{"name":"Brand Name","categoryType":"Direct","rationale":"2-3 sentences explaining selection criteria met."}]}
+
+categoryType must be exactly one of: Direct, Indirect, Aspirational`;
+}
+
+function buildSuggestStrict(){
+  const{brand,cat,mkt,aud,known,count}=S.form;
+  return `List ${count} competitor brands for ${brand} in ${cat}, ${mkt} market, targeting ${aud}.${known.length?` Include: ${known.join(', ')}.`:''}
+Return ONLY this JSON: {"competitors":[{"name":"X","categoryType":"Direct","rationale":"reason here"}]}`;
+}
+
+// ── STEP 2: APPROVE → BUILD ──
+function renderApproval(){
+  const grid=document.getElementById('cGrid'); grid.innerHTML='';
+  const bc={Direct:'b-blue',Indirect:'b-orange',Aspirational:'b-green'};
+  S.competitors.forEach((c,i)=>{
+    const el=document.createElement('div'); el.className='ccard'; el.style.animationDelay=`${i*0.07}s`;
+    el.innerHTML=`<div class="cnum">Competitor ${i+1}</div>
+<input class="cname" value="${c.name.replace(/"/g,'&quot;')}" onchange="S.competitors[${i}].name=this.value.trim()" />
+<span class="badge ${bc[c.categoryType]||'b-gray'}">${c.categoryType||'Competitor'}</span>
+<p class="crationale">${c.rationale}</p>`;
+    grid.appendChild(el);
+  });
+}
+
+async function approveAndBuild(){
+  document.querySelectorAll('.cname').forEach((inp,i)=>{if(S.competitors[i])S.competitors[i].name=inp.value.trim()});
+  show('v-l2');
+  const tid=startCycle('lt2','ls2',[
+    ['Building your report','Researching brand identities and websites'],
+    ['Analyzing visual systems','Logos, typography, color, and packaging'],
+    ['Mapping strategic positions','Messaging, audience, and whitespace'],
+    ['Compiling insights','Structuring the final report']
+  ]);
+  try{
+    const txt=await gemini(buildReportPrompt(),true);
+    clearInterval(tid);
+    let parsed=xJSON(txt);
+    if(!parsed?.competitors?.length){
+      toast('Refining format — one moment...');
+      const txt2=await gemini(buildReportPrompt(),false);
+      parsed=xJSON(txt2);
+    }
+    if(!parsed?.competitors?.length) throw new Error('Could not generate report. Please try again.');
+    S.report=parsed;
+    renderReport(parsed);
+    show('v-report');
+  }catch(err){clearInterval(tid);show('v-approve');toast(`Error: ${err.message}`)}
+}
+
+function buildReportPrompt(){
+  const{brand,cat,mkt,aud}=S.form;
+  const names=S.competitors.map(c=>c.name).join(', ');
+  return `You are a brand strategist and design researcher. Generate a detailed competitor analysis report.
+
+CLIENT: ${brand} | CATEGORY: ${cat} | MARKET: ${mkt} | AUDIENCE: ${aud}
+COMPETITORS TO ANALYZE: ${names}
+
+Use web search to find real, accurate, current information for each competitor: official website URLs, Instagram handles, actual brand colors, logo style, packaging approach, and messaging strategy.
+
+Return ONLY a raw JSON object. NO markdown. NO code blocks. NO explanation. Start directly with { and end with }:
+
+{"details":{"clientBrand":"${brand}","category":"${cat}","market":"${mkt}","targetAudience":"${aud}"},"competitors":[{"brandName":"Name","websiteUrl":"https://real-website.com","category":"${cat}","geography":"${mkt}","shortSummary":"2-3 sentence brand overview. Specific and strategic.","logo":{"dissection":"Logo style: shape, weight, personality, design language. 2-3 sentences.","keywords":["keyword1","keyword2","keyword3"]},"typography":{"notes":"Font description. If uncertain: Inference: likely sans-serif. Exact typeface not clearly identifiable."},"colors":{"paletteNotes":"What the palette communicates strategically.","swatches":["#hex1","#hex2","#hex3"],"colorNames":["Name1","Name2","Name3"]},"brandDirection":{"summary":"Brand territory: functional, emotional, or cultural. What it owns. 2-3 sentences."},"instagram":{"handle":"@handle","url":"https://instagram.com/handle","observations":"Grid style, content themes, tone. 2-3 sentences.","keywords":["keyword1","keyword2"]},"packaging":{"observations":"Materials, structure, color, typography on pack. 2-3 sentences.","designKeywords":["keyword1","keyword2"]},"website":{"url":"https://real-website.com","observations":"Layout, visual hierarchy, content strategy. 2-3 sentences."},"strategicEvaluation":{"pros":["Specific strength 1","Specific strength 2","Specific strength 3"],"cons":["Specific weakness 1","Specific weakness 2"],"mainDesignPoints":["Design point 1","Design point 2","Design point 3"]},"opportunity":"What this competitor's positioning creates as an opening for ${brand}. 1-2 sentences."}],"finalSummary":{"keyPatterns":[{"pattern":"Pattern Name","description":"What is common across competitors and why it matters."}],"strategicGaps":[{"gap":"Gap Name","description":"What market territory is underserved."}],"recommendations":[{"rec":"Recommendation Title","description":"Specific actionable recommendation for ${brand}."}]},"positioningMap":{"xAxisLeft":"Traditional","xAxisRight":"Modern","yAxisTop":"Emotional","yAxisBottom":"Functional","competitors":[{"name":"Brand Name","x":0.65,"y":0.4,"color":"#hex"}]}}
+
+Rules: No invented facts. If uncertain: "Not clearly identifiable from available brand materials." Prefix inferences with "Inference:". Be specific, strategic, concise. No vague praise. Real brand hex colors in swatches. x and y values 0.0-1.0 (0=left/bottom, 1=right/top). Assign a distinct color hex to each competitor dot.`;
+}
+
+// ── RENDER REPORT ──
+function renderReport(data){
+  const{details,competitors,finalSummary,positioningMap}=data;
+  document.getElementById('rTitle').textContent=`${details.clientBrand} — Competitor Analysis`;
+  document.getElementById('rMeta').innerHTML=[details.category,details.market,details.targetAudience].filter(Boolean).map(t=>`<span class="badge b-gray">${t}</span>`).join('');
+
+  // Tabs
+  const tabsEl=document.getElementById('rTabs'); tabsEl.innerHTML='';
+  competitors.forEach((c,i)=>{
+    const t=document.createElement('button'); t.className='tab'+(i===0?' active':'');
+    t.textContent=c.brandName; t.onclick=()=>switchTab(i); tabsEl.appendChild(t);
+  });
+  const st=document.createElement('button'); st.className='tab';
+  st.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Summary';
+  st.onclick=()=>switchTab(competitors.length); tabsEl.appendChild(st);
+
+  // Panels
+  const panEl=document.getElementById('rPanels'); panEl.innerHTML='';
+  competitors.forEach((c,i)=>{
+    const p=document.createElement('div'); p.id=`pan-${i}`; p.style.display=i===0?'block':'none';
+    p.innerHTML=buildPanel(c); panEl.appendChild(p);
+  });
+
+  // Summary
+  document.getElementById('rSummary').innerHTML=buildSummary(finalSummary,details.clientBrand);
+
+  // Map
+  document.getElementById('rMap').innerHTML=`<div class="card"><div class="slbl" style="margin-bottom:16px">Perceptual Positioning Map</div><div class="mapwrap"><canvas id="posMap" width="600" height="600"></canvas></div></div>`;
+  setTimeout(()=>drawMap(positioningMap),120);
+}
+
+function switchTab(idx){
+  const comps=S.report.competitors;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  comps.forEach((_,i)=>{const p=document.getElementById(`pan-${i}`);if(p)p.style.display='none'});
+  const sum=document.getElementById('rSummary');
+  if(idx<comps.length){
+    const p=document.getElementById(`pan-${idx}`);
+    if(p){p.style.display='block';p.style.animation='none';void p.offsetWidth;p.style.animation='fadeUp 0.3s var(--ease) both'}
+    sum.style.display='none';
+  }else{
+    sum.style.display='block'; sum.style.animation='none'; void sum.offsetWidth; sum.style.animation='fadeUp 0.3s var(--ease) both';
+  }
+}
+
+function buildPanel(c){
+  const sw=(c.colors?.swatches||[]).map((h,i)=>`<div class="swatch" style="background:${h}" title="${c.colors?.colorNames?.[i]||h}"></div>`).join('');
+  const ch=arr=>(arr||[]).map(k=>`<span class="chip">${k}</span>`).join('');
+  const pros=(c.strategicEvaluation?.pros||[]).map(p=>`<div class="pcitem"><div class="pcdot pro"></div><span>${p}</span></div>`).join('');
+  const cons=(c.strategicEvaluation?.cons||[]).map(p=>`<div class="pcitem"><div class="pcdot con"></div><span>${p}</span></div>`).join('');
+  const web=c.websiteUrl||c.website?.url||'';
+  const ig=c.instagram?.url||'';
+  return `<div class="rcard">
+  <div class="rcard-hd">
+    <div>
+      <div class="rcard-brand">${c.brandName}</div>
+      <div class="rcard-meta"><span class="badge b-blue">${c.category||''}</span><span class="badge b-gray">${c.geography||''}</span></div>
+    </div>
+    ${web?`<a href="${web}" target="_blank" rel="noopener" class="visit"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Visit site</a>`:''}
+  </div>
+  <div class="rcard-body">
+    <div><div class="slbl">Brand Overview</div><p class="stxt">${c.shortSummary||''}</p></div>
+    <div class="divider"></div>
+    <div><div class="slbl">Logo Analysis</div><p class="stxt">${c.logo?.dissection||''}</p><div class="chips">${ch(c.logo?.keywords)}</div></div>
+    <div><div class="slbl">Typography</div><p class="stxt">${c.typography?.notes||''}</p></div>
+    <div><div class="slbl">Brand Colors</div><p class="stxt">${c.colors?.paletteNotes||''}</p><div class="swatches">${sw}</div></div>
+    <div><div class="slbl">Brand Direction</div><p class="stxt">${c.brandDirection?.summary||''}</p></div>
+    <div class="divider"></div>
+    <div>
+      <div class="slbl">Instagram</div>
+      <div class="flex ic g2 mt2 mb3">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        ${ig?`<a href="${ig}" target="_blank" rel="noopener" class="lnk">${c.instagram?.handle||'@unknown'}</a>`:`<span class="fs13 c2">${c.instagram?.handle||'Not found'}</span>`}
+      </div>
+      <p class="stxt">${c.instagram?.observations||''}</p>
+      <div class="chips">${ch(c.instagram?.keywords)}</div>
+    </div>
+    <div><div class="slbl">Packaging</div><p class="stxt">${c.packaging?.observations||''}</p><div class="chips">${ch(c.packaging?.designKeywords)}</div></div>
+    <div>
+      <div class="slbl">Website</div>
+      ${web?`<a href="${web}" target="_blank" rel="noopener" class="lnk">${web}</a><br><br>`:''}
+      <p class="stxt">${c.website?.observations||''}</p>
+    </div>
+    <div class="divider"></div>
+    <div>
+      <div class="slbl">Strategic Evaluation</div>
+      <div class="pcg">
+        <div><div class="pclbl pros">Strengths</div><div class="stack" style="gap:8px">${pros}</div></div>
+        <div><div class="pclbl cons">Weaknesses</div><div class="stack" style="gap:8px">${cons}</div></div>
+      </div>
+      ${(c.strategicEvaluation?.mainDesignPoints||[]).length?`<div style="margin-top:14px"><div class="slbl" style="margin-bottom:6px">Design Language</div><div class="chips">${ch(c.strategicEvaluation.mainDesignPoints)}</div></div>`:''}
+    </div>
+    <div>
+      <div class="opp">
+        <div class="opp-lbl">Opportunity for ${S.form.brand}</div>
+        <p class="stxt">${c.opportunity||''}</p>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function buildSummary(summary,brand){
+  if(!summary)return'<div class="card"><p class="c2">No summary data available.</p></div>';
+  const rows=(arr,k1,k2)=>(arr||[]).map(item=>`<tr><td>${item[k1]||item}</td><td class="c2">${item[k2]||''}</td></tr>`).join('');
+  const recs=(summary.recommendations||[]).map((r,i)=>`<div class="rec"><div class="rec-n">${i+1}</div><div><div class="rec-title">${r.rec||r}</div><div class="rec-desc">${r.description||''}</div></div></div>`).join('');
+  return `<div class="stack">
+  <div class="card"><div class="slbl" style="margin-bottom:16px">Key Patterns Across Competitors</div><table class="stbl"><thead><tr><th>Pattern</th><th>Description</th></tr></thead><tbody>${rows(summary.keyPatterns,'pattern','description')}</tbody></table></div>
+  <div class="card"><div class="slbl" style="margin-bottom:16px">Strategic Gaps in the Market</div><table class="stbl"><thead><tr><th>Gap</th><th>Description</th></tr></thead><tbody>${rows(summary.strategicGaps,'gap','description')}</tbody></table></div>
+  <div class="card"><div class="slbl" style="margin-bottom:4px">Recommendations for ${brand}</div><div>${recs}</div></div>
+</div>`;
+}
+
+// ── POSITIONING MAP ──
+function drawMap(data){
+  const canvas=document.getElementById('posMap');
+  if(!canvas||!data)return;
+  const ctx=canvas.getContext('2d'), W=canvas.width, H=canvas.height, P=72;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+
+  // Quadrant fills
+  const qi=[['rgba(0,102,204,0.04)','rgba(52,199,89,0.04)'],['rgba(255,149,0,0.04)','rgba(255,59,48,0.04)']];
+  for(let r=0;r<2;r++) for(let c=0;c<2;c++){
+    ctx.fillStyle=qi[r][c];
+    ctx.fillRect(P+c*(W-2*P)/2, P+r*(H-2*P)/2, (W-2*P)/2, (H-2*P)/2);
+  }
+
+  // Grid lines
+  ctx.strokeStyle='rgba(0,0,0,0.1)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(P,H/2); ctx.lineTo(W-P,H/2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W/2,P); ctx.lineTo(W/2,H-P); ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,0.06)'; ctx.strokeRect(P,P,W-2*P,H-2*P);
+
+  // Axis labels
+  const FONT='600 13px -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif';
+  ctx.fillStyle='#AEAEB2'; ctx.textAlign='center'; ctx.font=FONT;
+  ctx.fillText(data.yAxisTop||'Emotional', W/2, P-20);
+  ctx.fillText(data.yAxisBottom||'Functional', W/2, H-P+28);
+  ctx.save(); ctx.translate(P-24,H/2); ctx.rotate(-Math.PI/2); ctx.fillText(data.xAxisLeft||'Traditional',0,0); ctx.restore();
+  ctx.save(); ctx.translate(W-P+24,H/2); ctx.rotate(Math.PI/2); ctx.fillText(data.xAxisRight||'Modern',0,0); ctx.restore();
+
+  // Dots
+  const DC=['#0066CC','#FF3B30','#34C759','#FF9500','#AF52DE','#00C7BE','#FF6B35'];
+  (data.competitors||[]).forEach((comp,i)=>{
+    const x=P+comp.x*(W-2*P), y=(H-P)-comp.y*(H-2*P);
+    const col=comp.color||DC[i%DC.length];
+    // Halo
+    ctx.beginPath(); ctx.arc(x,y,20,0,Math.PI*2); ctx.fillStyle=col+'1A'; ctx.fill();
+    // Dot
+    ctx.beginPath(); ctx.arc(x,y,11,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.stroke();
+    // Label
+    ctx.fillStyle='#1D1D1F'; ctx.textAlign='center';
+    ctx.font='600 12px -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif';
+    const ly=y>H-P-38?y-28:y+32;
+    ctx.fillText(comp.name,x,ly);
+  });
+}
+
+// ── EXPORT PPTX ──
+function hx(h){return(h||'CCCCCC').replace('#','').padEnd(6,'0').slice(0,6).toUpperCase()}
+
+async function exportPPTX(){
+  if(!S.report){toast('Report not ready');return}
+  if(!window.PptxGenJS){toast('PptxGenJS not loaded — check your internet connection');return}
+  toast('Building PPTX slides...',5000);
+  try{
+    const pres=new PptxGenJS();
+    pres.layout='LAYOUT_WIDE'; // 13.3" × 7.5"
+    const{details,competitors,finalSummary,positioningMap}=S.report;
+    const A='0066CC',D='1D1D1F',W='FFFFFF',LG='6E6E73',AA='AAAAAA';
+
+    // ─ TITLE SLIDE ─
+    let sl=pres.addSlide(); sl.background={color:'080808'};
+    sl.addText('COMPUNA',{x:.5,y:.42,w:12,h:.32,fontSize:9,bold:true,color:A,charSpacing:5,fontFace:'Helvetica'});
+    sl.addText(details.clientBrand,{x:.5,y:1.05,w:12,h:1.5,fontSize:60,bold:true,color:W,fontFace:'Helvetica'});
+    sl.addText('Competitor Analysis Report',{x:.5,y:2.7,w:12,h:.6,fontSize:24,color:'777777',fontFace:'Helvetica'});
+    sl.addText(`${details.category}  ·  ${details.market}  ·  ${details.targetAudience}`,{x:.5,y:5.95,w:12,h:.35,fontSize:12,color:'555555',fontFace:'Helvetica'});
+
+    // ─ COMPETITOR SLIDES ─
+    for(const[idx,c] of competitors.entries()){
+      const web=c.websiteUrl||c.website?.url||'';
+
+      // Slide A: Identity Overview
+      sl=pres.addSlide(); sl.background={color:W};
+      sl.addShape(pres.shapes.RECTANGLE,{x:0,y:0,w:13.3,h:.65,fill:{color:A}});
+      sl.addText(`${idx+1} / ${competitors.length}`,{x:.5,y:.12,w:2,h:.4,fontSize:10,bold:true,color:'FFFFFF99',fontFace:'Helvetica'});
+      sl.addText(c.brandName.toUpperCase(),{x:.5,y:.1,w:12.3,h:.45,fontSize:20,bold:true,color:W,fontFace:'Helvetica',align:'center'});
+      if(web) sl.addText(web,{x:.5,y:.76,w:8,h:.28,fontSize:10,color:A,fontFace:'Helvetica',hyperlink:{url:web}});
+
+      // Column divider
+      sl.addShape(pres.shapes.RECTANGLE,{x:6.38,y:.72,w:.018,h:6.65,fill:{color:'EEEEEE'}});
+
+      // LEFT COL
+      sl.addText('BRAND OVERVIEW',{x:.5,y:1.12,w:5.6,h:.24,fontSize:8,bold:true,color:AA,charSpacing:2,fontFace:'Helvetica'});
+      sl.addText(c.shortSummary||'',{x:.5,y:1.4,w:5.6,h:1.5,fontSize:12,color:D,fontFace:'Helvetica',valign:'top'});
+
+      sl.addText('BRAND COLORS',{x:.5,y:3.05,w:5.6,h:.24,fontSize:8,bold:true,color:AA,charSpacing:2,fontFace:'Helvetica'});
+      sl.addText(c.colors?.paletteNotes||'',{x:.5,y:3.32,w:5.6,h:.75,fontSize:11,color:LG,fontFace:'Helvetica'});
+      (c.colors?.swatches||[]).slice(0,5).forEach((h,si)=>{
+        sl.addShape(pres.shapes.OVAL,{x:.5+si*.62,y:4.15,w:.5,h:.5,fill:{color:hx(h)},line:{color:'DDDDDD',width:.5}});
+      });
+
+      sl.addText('TYPOGRAPHY',{x:.5,y:4.85,w:5.6,h:.24,fontSize:8,bold:true,color:AA,charSpacing:2,fontFace:'Helvetica'});
+      sl.addText(c.typography?.notes||'',{x:.5,y:5.12,w:5.6,h:.85,fontSize:11,color:LG,fontFace:'Helvetica',valign:'top'});
+
+      // RIGHT COL
+      sl.addText('LOGO ANALYSIS',{x:6.65,y:1.12,w:6.2,h:.24,fontSize:8,bold:true,color:AA,charSpacing:2,fontFace:'Helvetica'});
+      sl.addText(c.logo?.dissection||'',{x:6.65,y:1.4,w:6.2,h:1.25,fontSize:12,color:D,fontFace:'Helvetica',valign:'top'});
+      if((c.logo?.keywords||[]).length) sl.addText((c.logo.keywords).join('  ·  '),{x:6.65,y:2.72,w:6.2,h:.3,fontSize:10,color:A,italic:true,fontFace:'Helvetica'});
+
+      sl.addText('BRAND DIRECTION',{x:6.65,y:3.2,w:6.2,h:.24,fontSize:8,bold:true,color:AA,charSpacing:2,fontFace:'Helvetica'});
+      sl.addText(c.brandDirection?.summary||'',{x:6.65,y:3.48,w:6.2,h:1.1,fontSize:11,color:D,fontFace:'Helvetica',valign:'top'});
+
+      sl.addText('INSTAGRAM  '+(c.instagram?.handle||''),{x:6.65,y:4.72,w:6.2,h:.24,fontSize:8,bold:true,color:AA,charSpacing:2,fontFace:'Helvetica'});
+      sl.addText(c.instagram?.observations||'',{x:6.65,y:5.0,w:6.2,h:.85,fontSize:11,color:LG,fontFace:'Helvetica',valign:'top'});
+
+      // Slide B: Strategy
+      sl=pres.addSlide(); sl.background={color:'F8F8FA'};
+      sl.addShape(pres.shapes.RECTANGLE,{x:0,y:0,w:13.3,h:.6,fill:{color:'F0F0F5'}});
+      sl.addText(c.brandName+' — Strategy & Opportunity',{x:.5,y:.12,w:12.3,h:.36,fontSize:18,bold:true,color:D,fontFace:'Helvetica'});
+
+      // Pros
+      sl.addText('STRENGTHS',{x:.5,y:.85,w:4.2,h:.24,fontSize:8,bold:true,color:'2DB350',charSpacing:2,fontFace:'Helvetica'});
+      const prosItems=(c.strategicEvaluation?.pros||[]).map(p=>({text:`${p}\n`,options:{bullet:true,fontSize:12,color:D,fontFace:'Helvetica',paraSpaceAfter:4}}));
+      if(prosItems.length) sl.addText(prosItems,{x:.5,y:1.15,w:4.2,h:3.2,valign:'top'});
+
+      // Cons
+      sl.addText('WEAKNESSES',{x:4.9,y:.85,w:4.0,h:.24,fontSize:8,bold:true,color:'E8352A',charSpacing:2,fontFace:'Helvetica'});
+      const consItems=(c.strategicEvaluation?.cons||[]).map(p=>({text:`${p}\n`,options:{bullet:true,fontSize:12,color:D,fontFace:'Helvetica',paraSpaceAfter:4}}));
+      if(consItems.length) sl.addText(consItems,{x:4.9,y:1.15,w:4.0,h:2.2,valign:'top'});
+
+      // Opportunity box
+      sl.addShape(pres.shapes.RECTANGLE,{x:9.2,y:.82,w:3.7,h:3.5,fill:{color:'EBF2FB'},line:{color:'C3D8F0',width:.5}});
+      sl.addText('OPPORTUNITY',{x:9.4,y:.98,w:3.3,h:.24,fontSize:8,bold:true,color:A,charSpacing:2,fontFace:'Helvetica'});
+      sl.addText(c.opportunity||'',{x:9.4,y:1.28,w:3.3,h:2.8,fontSize:13,color:D,fontFace:'Helvetica',valign:'top'});
+
+      // Website + Packaging
+      sl.addText('WEBSITE',{x:.5,y:4.55,w:5.6,h:.24,fontSize:8,bold:true,color:AA,charSpacing:2,fontFace:'Helvetica'});
+      sl.addText((web?web+'\n':'')+(c.website?.observations||''),{x:.5,y:4.82,w:5.6,h:1.2,fontSize:11,color:LG,fontFace:'Helvetica',valign:'top'});
+      sl.addText('PACKAGING',{x:5.9,y:4.55,w:5.2,h:.24,fontSize:8,bold:true,color:AA,charSpacing:2,fontFace:'Helvetica'});
+      sl.addText(c.packaging?.observations||'',{x:5.9,y:4.82,w:5.2,h:1.2,fontSize:11,color:LG,fontFace:'Helvetica',valign:'top'});
+
+      // Design language chips as text
+      if((c.strategicEvaluation?.mainDesignPoints||[]).length){
+        sl.addText('DESIGN LANGUAGE',{x:.5,y:6.05,w:12,h:.24,fontSize:8,bold:true,color:AA,charSpacing:2,fontFace:'Helvetica'});
+        sl.addText((c.strategicEvaluation.mainDesignPoints).join('  ·  '),{x:.5,y:6.32,w:12,h:.3,fontSize:11,italic:true,color:D,fontFace:'Helvetica'});
+      }
+    }
+
+    // ─ FINAL SUMMARY SLIDE ─
+    sl=pres.addSlide(); sl.background={color:W};
+    sl.addShape(pres.shapes.RECTANGLE,{x:0,y:0,w:13.3,h:.7,fill:{color:D}});
+    sl.addText('FINAL SUMMARY',{x:.5,y:.12,w:5,h:.26,fontSize:8,bold:true,color:A,charSpacing:2,fontFace:'Helvetica'});
+    sl.addText('Strategic Insights',{x:.5,y:.1,w:12.3,h:.5,fontSize:20,bold:true,color:W,fontFace:'Helvetica',align:'center'});
+
+    const fnt=finalSummary||{};
+    // Patterns col
+    sl.addText('KEY PATTERNS',{x:.5,y:.88,w:4.0,h:.24,fontSize:8,bold:true,color:'888888',charSpacing:2,fontFace:'Helvetica'});
+    const pTxt=(fnt.keyPatterns||[]).map(p=>`${p.pattern||p}:\n${p.description||''}`).join('\n\n');
+    sl.addText(pTxt,{x:.5,y:1.16,w:4.0,h:5.9,fontSize:11,color:'CCCCCC',fontFace:'Helvetica',valign:'top'});
+
+    // Gaps col
+    sl.addText('STRATEGIC GAPS',{x:4.8,y:.88,w:4.2,h:.24,fontSize:8,bold:true,color:'888888',charSpacing:2,fontFace:'Helvetica'});
+    const gTxt=(fnt.strategicGaps||[]).map(g=>`${g.gap||g}:\n${g.description||''}`).join('\n\n');
+    sl.addText(gTxt,{x:4.8,y:1.16,w:4.2,h:5.9,fontSize:11,color:'CCCCCC',fontFace:'Helvetica',valign:'top'});
+
+    // Recs col
+    sl.addText('RECOMMENDATIONS',{x:9.2,y:.88,w:3.8,h:.24,fontSize:8,bold:true,color:'888888',charSpacing:2,fontFace:'Helvetica'});
+    const rTxt=(fnt.recommendations||[]).map((r,i)=>`${i+1}. ${r.rec||r}:\n${r.description||''}`).join('\n\n');
+    sl.addText(rTxt,{x:9.2,y:1.16,w:3.8,h:5.9,fontSize:11,color:'CCCCCC',fontFace:'Helvetica',valign:'top'});
+
+    // ─ POSITIONING MAP SLIDE ─
+    const canvas=document.getElementById('posMap');
+    if(canvas){
+      const imgData=canvas.toDataURL('image/png');
+      sl=pres.addSlide(); sl.background={color:W};
+      sl.addShape(pres.shapes.RECTANGLE,{x:0,y:0,w:13.3,h:.7,fill:{color:D}});
+      sl.addText('PERCEPTUAL POSITIONING MAP',{x:.5,y:.2,w:12.3,h:.3,fontSize:12,bold:true,color:W,fontFace:'Helvetica',align:'center',charSpacing:1});
+      sl.addImage({data:imgData,x:2.4,y:.9,w:8.5,h:6.4});
+    }
+
+    const fn=`Compuna_${details.clientBrand.replace(/\s+/g,'_')}_${details.market}_Analysis.pptx`;
+    await pres.writeFile({fileName:fn});
+    toast('PPTX downloaded ✓');
+  }catch(e){toast('Export error: '+e.message)}
+}
+
+// ── RESET ──
+function reset(){
+  S.report=null; S.competitors=[]; S.form={};
+  tagList=[]; cCount=3;
+  renderTags();
+  ['fBrand','fCat','fMkt','fAud'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sval').textContent='3';
+  show('v-input');
+}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded',()=>{
+  initTags();
+  initStepper();
+  // Enter key submits form
+  ['fBrand','fCat','fMkt','fAud'].forEach(id=>{
+    document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')startAnalysis()});
+  });
+});
+</script>
+</body>
+</html>
